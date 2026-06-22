@@ -7,15 +7,42 @@
   <style>
     :root {
       color-scheme: light;
-      --bg: #f6f7f9;
+      --bg: #f7f2ff;
       --panel: #ffffff;
-      --line: #d9dde5;
-      --text: #1f2937;
-      --muted: #667085;
-      --accent: #2563eb;
-      --accent-soft: #e8f0ff;
-      --danger: #c2410c;
-      --shadow: 0 10px 30px rgba(31, 41, 55, 0.08);
+      --field-bg: #fbf8ff;
+      --line: #ddd6fe;
+      --text: #2e1065;
+      --muted: #6d5a8d;
+      --accent: #7c3aed;
+      --accent-soft: #f1e8ff;
+      --focus-ring: rgba(124, 58, 237, 0.16);
+      --button-bg: #f0e7ff;
+      --hover: #faf5ff;
+      --active-border: #a78bfa;
+      --danger: #be185d;
+      --danger-border: #fbcfe8;
+      --danger-bg: #fdf2f8;
+      --shadow: 0 10px 30px rgba(88, 28, 135, 0.12);
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #130a24;
+      --panel: #211631;
+      --field-bg: #2a1c3f;
+      --line: #44315f;
+      --text: #f7f0ff;
+      --muted: #c8bad9;
+      --accent: #a78bfa;
+      --accent-soft: #352452;
+      --focus-ring: rgba(167, 139, 250, 0.22);
+      --button-bg: #302247;
+      --hover: #2b1d41;
+      --active-border: #c4b5fd;
+      --danger: #f9a8d4;
+      --danger-border: #831843;
+      --danger-bg: #3a1730;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
     }
 
     * {
@@ -28,6 +55,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
     button,
@@ -84,14 +112,15 @@
       border-radius: 8px;
       padding: 0 12px;
       outline: none;
-      background: #fbfcfe;
+      color: var(--text);
+      background: var(--field-bg);
     }
 
     .search:focus,
     .title-input:focus,
     .content-input:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+      box-shadow: 0 0 0 3px var(--focus-ring);
     }
 
     .actions {
@@ -106,7 +135,7 @@
       padding: 0 14px;
       cursor: pointer;
       color: var(--text);
-      background: #eef1f5;
+      background: var(--button-bg);
     }
 
     .btn.primary {
@@ -116,8 +145,8 @@
 
     .btn.danger {
       color: var(--danger);
-      border-color: #fed7aa;
-      background: #fff7ed;
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
     }
 
     .btn:disabled {
@@ -146,11 +175,11 @@
     }
 
     .note-item:hover {
-      background: #f3f5f8;
+      background: var(--hover);
     }
 
     .note-item.active {
-      border-color: #b7ccff;
+      border-color: var(--active-border);
       background: var(--accent-soft);
     }
 
@@ -224,6 +253,7 @@
       padding: 0 14px;
       outline: none;
       color: var(--text);
+      background: var(--field-bg);
       font-size: 22px;
       font-weight: 700;
     }
@@ -237,7 +267,28 @@
       padding: 14px;
       outline: none;
       color: var(--text);
+      background: var(--field-bg);
       line-height: 1.7;
+    }
+
+    .theme-toggle {
+      position: fixed;
+      left: 18px;
+      bottom: 18px;
+      z-index: 10;
+      min-width: 88px;
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 14px;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .theme-toggle:hover {
+      background: var(--hover);
     }
 
     .empty {
@@ -306,11 +357,14 @@
       </div>
     </section>
   </main>
+  <button class="theme-toggle" id="themeToggleBtn" type="button" aria-label="切换到深色主题">深色</button>
 
   <script>
     const STORAGE_KEY = "simple-notes-html";
+    const THEME_STORAGE_KEY = "simple-notes-theme";
     if (new URLSearchParams(location.search).has("reset")) {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(THEME_STORAGE_KEY);
     }
 
     const state = {
@@ -327,6 +381,7 @@
     const deleteBtn = document.querySelector("#deleteBtn");
     const saveStatus = document.querySelector("#saveStatus");
     const editorBody = document.querySelector("#editorBody");
+    const themeToggleBtn = document.querySelector("#themeToggleBtn");
 
     function loadNotes() {
       try {
@@ -339,6 +394,25 @@
 
     function persist() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.notes));
+    }
+
+    function currentTheme() {
+      return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+    }
+
+    function applyTheme(theme) {
+      const nextTheme = theme === "dark" ? "dark" : "light";
+      document.documentElement.dataset.theme = nextTheme;
+      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+      themeToggleBtn.textContent = nextTheme === "dark" ? "浅色" : "深色";
+      themeToggleBtn.setAttribute(
+        "aria-label",
+        nextTheme === "dark" ? "切换到浅色主题" : "切换到深色主题"
+      );
+    }
+
+    function toggleTheme() {
+      applyTheme(currentTheme() === "dark" ? "light" : "dark");
     }
 
     function createNote() {
@@ -469,11 +543,13 @@
     newNoteBtn.addEventListener("click", createNote);
     saveBtn.addEventListener("click", updateNoteFromEditor);
     deleteBtn.addEventListener("click", deleteSelectedNote);
+    themeToggleBtn.addEventListener("click", toggleTheme);
 
     if (state.notes[0]) {
       state.selectedId = state.notes[0].id;
     }
 
+    applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || "light");
     render();
   </script>
 </body>

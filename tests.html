@@ -91,6 +91,17 @@
       assert(text("#noteCount").includes("0 条"), "初始笔记计数为 0");
       assert(frame.contentDocument.querySelector("#saveBtn").disabled, "无笔记时保存按钮禁用");
       assert(frame.contentDocument.querySelector("#deleteBtn").disabled, "无笔记时删除按钮禁用");
+      assert(frame.contentDocument.documentElement.dataset.theme === "light", "默认使用浅色主题");
+      assert(text("#themeToggleBtn").includes("深色"), "浅色主题下按钮提示可切换到深色");
+
+      click("#themeToggleBtn");
+      assert(frame.contentDocument.documentElement.dataset.theme === "dark", "点击后切换到深色主题");
+      assert(text("#themeToggleBtn").includes("浅色"), "深色主题下按钮提示可切换到浅色");
+
+      await loadApp("index.html");
+      assert(frame.contentDocument.documentElement.dataset.theme === "dark", "重新打开页面后保留深色主题");
+      click("#themeToggleBtn");
+      assert(frame.contentDocument.documentElement.dataset.theme === "light", "可以切回浅色主题");
 
       click("#newNoteBtn");
       assert(Boolean(frame.contentDocument.querySelector("#titleInput")), "新建后出现标题输入框");
