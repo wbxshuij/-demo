@@ -1,0 +1,13 @@
+{
+  "name": "tao-notes-desktop",
+  "version": "1.0.0",
+  "description": "Desktop notes app built with Electron.",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "echo \"Open tests.html in a browser to run the UI test suite.\""
+  },
+  "devDependencies": {
+    "electron": "^42.4.1"
+  }
+}
